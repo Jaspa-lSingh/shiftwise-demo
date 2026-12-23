@@ -1,0 +1,39 @@
+services:
+  - type: web
+    runtime: python
+    name: shiftwise-api
+    plan: free
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt && python manage.py collectstatic --noinput && python manage.py migrate --noinput
+    # Reloading the demo data on every start keeps its dates current
+    startCommand: python manage.py seed_demo && gunicorn shiftwise_backend.wsgi:application --bind 0.0.0.0:$PORT --workers 1 --threads 4
+    healthCheckPath: /
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.11
+      - key: DEMO_MODE
+        value: "True"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL # Neon connection string
+        sync: false
+      - key: FRONTEND_URL # address of shiftwise-demo below
+        sync: false
+
+  - type: web
+    runtime: static
+    name: shiftwise-demo
+    rootDir: frontend
+    buildCommand: npm ci && npm run build
+    staticPublishPath: ./dist
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: VITE_DEMO_MODE
+        value: "true"
+      - key: VITE_BACKEND_URL # address of shiftwise-api above
+        sync: false
