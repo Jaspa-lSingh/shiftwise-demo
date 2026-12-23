@@ -40,15 +40,14 @@ npm run dev
 
 Open http://localhost:3000. Run the backend tests with `.venv/bin/python manage.py test`.
 
-## Deploy for free (Render and Neon)
+## Deploy for free on Render
 
-1. Create a **new, empty** Neon project and copy its connection string.
-2. Push this folder to a GitHub repository.
-3. In Render, choose **New > Blueprint** and select the repository. Render reads `render.yaml`.
-4. Fill in the values it asks for:
-   - `DATABASE_URL`: the Neon connection string
-   - `FRONTEND_URL`: `https://shiftwise-demo.onrender.com`
-   - `VITE_BACKEND_URL`: `https://shiftwise-api.onrender.com`
-5. If Render gives either service a different address, correct those two values and redeploy both services.
+1. Push this folder to a GitHub repository.
+2. In Render, choose **New > Blueprint** and select the repository. Render reads `render.yaml`.
+3. If Render gives either service a different address, correct `FRONTEND_URL` and `VITE_BACKEND_URL` in
+   `render.yaml` and push again.
+
+The demo needs no database account: it is read-only, so it rebuilds a small SQLite file each time it starts.
+To run the full app, set `DATABASE_URL` to a PostgreSQL database and `DEMO_MODE` to `False`.
 
 The free backend sleeps when nobody is using it, so the first visit can take about a minute.

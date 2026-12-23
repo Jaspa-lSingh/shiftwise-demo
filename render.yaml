@@ -1,12 +1,13 @@
 services:
   - type: web
     runtime: python
-    name: shiftwise-api
+    name: shiftwise-demo-api
     plan: free
     rootDir: backend
-    buildCommand: pip install -r requirements.txt && python manage.py collectstatic --noinput && python manage.py migrate --noinput
-    # Reloading the demo data on every start keeps its dates current
-    startCommand: python manage.py seed_demo && gunicorn shiftwise_backend.wsgi:application --bind 0.0.0.0:$PORT --workers 1 --threads 4
+    buildCommand: pip install -r requirements.txt && python manage.py collectstatic --noinput
+    # The demo is read-only, so it uses a throwaway SQLite file rebuilt on every start.
+    # This also keeps the dates in the made-up data current.
+    startCommand: python manage.py migrate --noinput && python manage.py seed_demo && gunicorn shiftwise_backend.wsgi:application --bind 0.0.0.0:$PORT --workers 1 --threads 4
     healthCheckPath: /
     envVars:
       - key: PYTHON_VERSION
@@ -15,14 +16,12 @@ services:
         value: "True"
       - key: SECRET_KEY
         generateValue: true
-      - key: DATABASE_URL # Neon connection string
-        sync: false
-      - key: FRONTEND_URL # address of shiftwise-demo below
-        sync: false
+      - key: FRONTEND_URL # address of shiftwise-demo-web below
+        value: https://shiftwise-demo-web.onrender.com
 
   - type: web
     runtime: static
-    name: shiftwise-demo
+    name: shiftwise-demo-web
     rootDir: frontend
     buildCommand: npm ci && npm run build
     staticPublishPath: ./dist
@@ -35,5 +34,5 @@ services:
         value: "22"
       - key: VITE_DEMO_MODE
         value: "true"
-      - key: VITE_BACKEND_URL # address of shiftwise-api above
-        sync: false
+      - key: VITE_BACKEND_URL # address of shiftwise-demo-api above
+        value: https://shiftwise-demo-api.onrender.com
